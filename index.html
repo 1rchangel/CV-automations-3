@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CV Automations</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Jost:wght@200;300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:       #f7f4ef;
+    --bg2:      #f0ece4;
+    --surface:  #eae5db;
+    --ink:      #1c1a17;
+    --ink2:     #3d3a34;
+    --muted:    #8c8780;
+    --rule:     #d6d0c4;
+    --gold:     #a08c5b;
+    --gold-lt:  #c4aa78;
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; font-size: 16px; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Jost', sans-serif;
+    font-weight: 300;
+    letter-spacing: 0.01em;
+    overflow-x: hidden;
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
+    opacity: 0.022;
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 28px 64px;
+    background: rgba(247,244,239,0.88);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 400;
+    font-size: 1.45rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .logo em { font-style: italic; color: var(--gold); font-weight: 300; }
+
+  .nav-links { display: flex; gap: 40px; list-style: none; align-items: center; }
+  .nav-links a {
+    font-size: 0.72rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.25s;
+  }
+  .nav-links a:hover { color: var(--ink); }
+  .nav-cta { color: var(--ink) !important; border-bottom: 1px solid var(--gold); padding-bottom: 2px; }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding-top: 100px;
+  }
+
+  .hero-left {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 80px 64px;
+    border-right: 1px solid var(--rule);
+  }
+
+  .hero-eyebrow {
+    font-size: 0.68rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 36px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    animation: fadeUp 0.8s 0.1s both;
+  }
+  .hero-eyebrow::before { content: ''; display: block; width: 32px; height: 1px; background: var(--gold); }
+
+  h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 300;
+    font-size: clamp(3.2rem, 5vw, 5.2rem);
+    line-height: 1.08;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    margin-bottom: 36px;
+    animation: fadeUp 0.8s 0.2s both;
+  }
+  h1 em { font-style: italic; color: var(--gold); }
+
+  .hero-body {
+    font-size: 0.93rem;
+    line-height: 1.85;
+    color: var(--muted);
+    max-width: 400px;
+    margin-bottom: 52px;
+    animation: fadeUp 0.8s 0.3s both;
+  }
+
+  .hero-actions { display: flex; align-items: center; gap: 36px; animation: fadeUp 0.8s 0.4s both; }
+
+  .btn-primary {
+    font-size: 0.72rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--bg);
+    background: var(--ink);
+    text-decoration: none;
+    padding: 14px 32px;
+    transition: background 0.25s;
+    font-family: 'Jost', sans-serif;
+    font-weight: 400;
+  }
+  .btn-primary:hover { background: var(--ink2); }
+
+  .btn-ghost {
+    font-size: 0.72rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 2px;
+    transition: color 0.25s, border-color 0.25s;
+  }
+  .btn-ghost:hover { color: var(--ink); border-color: var(--ink2); }
+
+  .hero-right {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 64px;
+    background: var(--bg2);
+    position: relative;
+    animation: fadeUp 0.8s 0.3s both;
+  }
+
+  .hero-right-label {
+    position: absolute;
+    top: 48px; left: 64px;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .metrics { display: flex; flex-direction: column; }
+
+  .metric {
+    padding: 32px 0;
+    border-bottom: 1px solid var(--rule);
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+  .metric:first-child { border-top: 1px solid var(--rule); }
+
+  .metric-val {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 3rem;
+    font-weight: 300;
+    color: var(--ink);
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+
+  .metric-label {
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-align: right;
+    line-height: 1.7;
+  }
+
+  /* SECTION EYEBROW */
+  .section-eyebrow {
+    font-size: 0.65rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .section-eyebrow::before { content: ''; display: block; width: 24px; height: 1px; background: var(--gold); }
+
+  h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 300;
+    font-size: clamp(2.4rem, 4vw, 3.8rem);
+    letter-spacing: -0.01em;
+    line-height: 1.1;
+    color: var(--ink);
+  }
+  h2 em { font-style: italic; color: var(--gold); }
+
+  /* SERVICES */
+  .services-wrap { border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+
+  .services-inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 0 64px;
+    display: grid;
+    grid-template-columns: 280px 1fr;
+  }
+
+  .services-aside {
+    padding: 80px 56px 80px 0;
+    border-right: 1px solid var(--rule);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .services-aside p {
+    font-size: 0.88rem;
+    line-height: 1.8;
+    color: var(--muted);
+    margin-top: 24px;
+  }
+
+  .services-list { display: grid; grid-template-columns: 1fr 1fr; }
+
+  .svc {
+    padding: 48px;
+    border-bottom: 1px solid var(--rule);
+    border-left: 1px solid var(--rule);
+    transition: background 0.3s;
+  }
+  .svc:hover { background: var(--bg2); }
+  .svc:nth-last-child(-n+2) { border-bottom: none; }
+
+  .svc-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.85rem;
+    color: var(--gold);
+    margin-bottom: 24px;
+    letter-spacing: 0.08em;
+  }
+  .svc h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.4rem;
+    font-weight: 400;
+    color: var(--ink);
+    margin-bottom: 12px;
+  }
+  .svc p { font-size: 0.84rem; line-height: 1.8; color: var(--muted); }
+
+  /* PLANS */
+  .plans-section { background: var(--ink); color: var(--bg); padding: 120px 64px; }
+
+  .plans-inner { max-width: 1280px; margin: 0 auto; }
+
+  .plans-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 72px;
+    padding-bottom: 48px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
+
+  .plans-eyebrow {
+    font-size: 0.65rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--gold-lt);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .plans-eyebrow::before { content: ''; display: block; width: 24px; height: 1px; background: var(--gold-lt); }
+
+  .plans-header h2 { color: var(--bg); }
+  .plans-note { font-size: 0.8rem; color: rgba(247,244,239,0.4); max-width: 240px; line-height: 1.7; text-align: right; }
+
+  .plans-grid { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid rgba(255,255,255,0.08); }
+
+  .plan {
+    padding: 52px 44px;
+    border-right: 1px solid rgba(255,255,255,0.08);
+  }
+  .plan:last-child { border-right: none; }
+  .plan.featured { background: rgba(160,140,91,0.07); }
+
+  .plan-tag {
+    font-size: 0.63rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold-lt);
+    margin-bottom: 32px;
+    display: block;
+  }
+
+  .plan-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.8rem;
+    font-weight: 300;
+    color: var(--bg);
+    margin-bottom: 8px;
+  }
+
+  .plan-price {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 3.4rem;
+    font-weight: 300;
+    color: var(--bg);
+    letter-spacing: -0.02em;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .plan-price sup { font-size: 1.4rem; vertical-align: super; margin-right: 2px; color: var(--gold-lt); }
+
+  .plan-period { font-size: 0.75rem; color: rgba(247,244,239,0.35); margin-bottom: 40px; letter-spacing: 0.06em; }
+
+  .plan-rule { border: none; border-top: 1px solid rgba(255,255,255,0.08); margin-bottom: 36px; }
+
+  .plan-features { list-style: none; display: flex; flex-direction: column; gap: 14px; margin-bottom: 44px; }
+  .plan-features li {
+    font-size: 0.84rem;
+    color: rgba(247,244,239,0.55);
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    line-height: 1.5;
+  }
+  .plan-features li::before { content: '—'; color: var(--gold-lt); flex-shrink: 0; font-family: 'Cormorant Garamond', serif; }
+
+  .plan-btn {
+    display: block;
+    text-align: center;
+    padding: 13px 24px;
+    font-size: 0.7rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    text-decoration: none;
+    font-family: 'Jost', sans-serif;
+    font-weight: 400;
+    transition: all 0.25s;
+  }
+  .plan-btn-dark { border: 1px solid rgba(255,255,255,0.15); color: rgba(247,244,239,0.6); }
+  .plan-btn-dark:hover { border-color: rgba(255,255,255,0.4); color: var(--bg); }
+  .plan-btn-gold { background: var(--gold); color: var(--ink); }
+  .plan-btn-gold:hover { background: var(--gold-lt); }
+
+  /* HOW IT WORKS */
+  .how-wrap { border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+
+  .how-inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 0 64px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .how-left { padding: 100px 80px 100px 0; border-right: 1px solid var(--rule); }
+  .how-right { padding: 100px 0 100px 80px; }
+
+  .steps { margin-top: 64px; }
+
+  .step {
+    display: grid;
+    grid-template-columns: 48px 1fr;
+    gap: 24px;
+    padding: 32px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .step:first-child { border-top: 1px solid var(--rule); }
+
+  .step-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem;
+    color: var(--gold);
+    padding-top: 2px;
+  }
+  .step h4 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.15rem;
+    font-weight: 400;
+    color: var(--ink);
+    margin-bottom: 8px;
+  }
+  .step p { font-size: 0.84rem; color: var(--muted); line-height: 1.8; }
+
+  /* Pipeline */
+  .pipeline {
+    background: var(--bg2);
+    border: 1px solid var(--rule);
+    margin-top: 64px;
+  }
+
+  .pipeline-header {
+    padding: 18px 28px;
+    border-bottom: 1px solid var(--rule);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .pipeline-title { font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
+
+  .pipeline-status {
+    font-size: 0.65rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--gold);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .pipeline-status::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--gold); }
+
+  .pipeline-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 28px;
+    border-bottom: 1px solid var(--rule);
+    font-size: 0.82rem;
+  }
+  .pipeline-row:last-child { border-bottom: none; }
+  .pipeline-row-label { color: var(--muted); }
+  .pipeline-row-val { color: var(--ink); font-weight: 400; }
+  .pipeline-row-val.gold { color: var(--gold); }
+  .pipeline-row-val.success { color: #5a8a6a; }
+
+  /* INDUSTRIES */
+  .industries-wrap { background: var(--bg2); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 100px 64px; }
+  .industries-inner { max-width: 1280px; margin: 0 auto; }
+
+  .industries-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 64px; }
+  .industries-sub { font-size: 0.85rem; color: var(--muted); max-width: 280px; line-height: 1.8; text-align: right; }
+
+  .industries-grid { display: grid; grid-template-columns: repeat(5, 1fr); border: 1px solid var(--rule); }
+
+  .ind {
+    padding: 40px 28px;
+    border-right: 1px solid var(--rule);
+    text-align: center;
+    transition: background 0.25s;
+    cursor: default;
+  }
+  .ind:last-child { border-right: none; }
+  .ind:hover { background: var(--surface); }
+
+  .ind-icon { font-size: 1.6rem; display: block; margin-bottom: 16px; }
+  .ind h4 { font-family: 'Cormorant Garamond', serif; font-size: 1rem; font-weight: 400; color: var(--ink2); }
+
+  /* CTA */
+  .cta-wrap { padding: 0 64px 120px; max-width: 1280px; margin: 0 auto; }
+
+  .cta-box {
+    border: 1px solid var(--rule);
+    padding: 100px 80px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 60px;
+    align-items: center;
+    background: var(--bg2);
+  }
+
+  .cta-box p { font-size: 0.88rem; color: var(--muted); line-height: 1.8; margin-top: 16px; max-width: 460px; }
+  .cta-action { flex-shrink: 0; }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--rule);
+    padding: 36px 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .footer-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 400;
+    font-size: 1.1rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .footer-logo em { font-style: italic; color: var(--gold); }
+
+  .footer-copy { font-size: 0.72rem; color: var(--muted); letter-spacing: 0.06em; }
+
+  .footer-links { display: flex; gap: 32px; list-style: none; }
+  .footer-links a {
+    font-size: 0.7rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .footer-links a:hover { color: var(--ink); }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .reveal { opacity: 0; transform: translateY(20px); transition: opacity 0.8s ease, transform 0.8s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* RESPONSIVE */
+  @media (max-width: 960px) {
+    nav { padding: 20px 24px; }
+    .nav-links { display: none; }
+    .hero { grid-template-columns: 1fr; min-height: auto; }
+    .hero-left { padding: 60px 24px; border-right: none; border-bottom: 1px solid var(--rule); }
+    .hero-right { padding: 48px 24px; }
+    .services-inner { grid-template-columns: 1fr; padding: 0 24px; }
+    .services-aside { border-right: none; padding: 60px 0 40px; }
+    .services-list { grid-template-columns: 1fr; }
+    .svc { border-left: none; }
+    .plans-section { padding: 72px 24px; }
+    .plans-header { flex-direction: column; align-items: flex-start; gap: 16px; }
+    .plans-note { text-align: left; }
+    .plans-grid { grid-template-columns: 1fr; }
+    .plan { border-right: none; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    .how-inner { grid-template-columns: 1fr; padding: 0 24px; }
+    .how-left { padding: 72px 0 40px; border-right: none; }
+    .how-right { padding: 0 0 72px; }
+    .industries-wrap { padding: 72px 24px; }
+    .industries-header { flex-direction: column; align-items: flex-start; gap: 16px; }
+    .industries-sub { text-align: left; }
+    .industries-grid { grid-template-columns: repeat(2, 1fr); }
+    .ind:nth-child(2n) { border-right: none; }
+    .cta-wrap { padding: 0 24px 72px; }
+    .cta-box { grid-template-columns: 1fr; padding: 60px 32px; gap: 32px; }
+    footer { flex-direction: column; gap: 16px; padding: 32px 24px; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="#" class="logo">CV <em>Automations</em></a>
+  <ul class="nav-links">
+    <li><a href="#services">Services</a></li>
+    <li><a href="#process">Process</a></li>
+    <li><a href="#industries">Industries</a></li>
+    <li><a href="#plans">Pricing</a></li>
+    <li><a href="#contact" class="nav-cta">Enquire</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<div class="hero" id="home">
+  <div class="hero-left">
+    <div class="hero-eyebrow">AI Automation · New Delhi</div>
+    <h1>Your business,<br>running while<br>you <em>sleep.</em></h1>
+    <p class="hero-body">
+      We build WhatsApp automation and AI calling systems that capture, qualify, and follow up with every lead — around the clock, without additional staff.
+    </p>
+    <div class="hero-actions">
+      <a href="#contact" class="btn-primary">Book a Demo</a>
+      <a href="#services" class="btn-ghost">Our Services</a>
+    </div>
+  </div>
+
+  <div class="hero-right">
+    <div class="hero-right-label">At a Glance</div>
+    <div class="metrics">
+      <div class="metric">
+        <span class="metric-val">24/7</span>
+        <div class="metric-label">Lead Response<br>Around the Clock</div>
+      </div>
+      <div class="metric">
+        <span class="metric-val">&lt; 60s</span>
+        <div class="metric-label">AI Reply Time<br>After Enquiry</div>
+      </div>
+      <div class="metric">
+        <span class="metric-val">3×</span>
+        <div class="metric-label">More Qualified<br>Conversations</div>
+      </div>
+      <div class="metric">
+        <span class="metric-val">₹0</span>
+        <div class="metric-label">Extra Staff<br>Required</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SERVICES -->
+<div id="services" class="services-wrap">
+  <div class="services-inner">
+    <div class="services-aside reveal">
+      <div>
+        <div class="section-eyebrow">What We Offer</div>
+        <h2>Six ways we work for you.</h2>
+        <p>Every service is set up, managed, and maintained by us on a monthly subscription. No technical knowledge required on your end.</p>
+      </div>
+    </div>
+    <div class="services-list">
+      <div class="svc reveal">
+        <div class="svc-num">01</div>
+        <h3>WhatsApp Automation</h3>
+        <p>Instant replies to every enquiry. Smart multi-day follow-up sequences. Broadcast campaigns to your entire database — without lifting a finger.</p>
+      </div>
+      <div class="svc reveal">
+        <div class="svc-num">02</div>
+        <h3>AI Call Agents</h3>
+        <p>An AI that calls your leads within minutes of enquiry, holds a natural conversation, qualifies intent, and books appointments into your calendar.</p>
+      </div>
+      <div class="svc reveal">
+        <div class="svc-num">03</div>
+        <h3>Lead Qualification</h3>
+        <p>Our AI asks the right questions — budget, timeline, intent — and scores every lead. Your team only speaks to prospects who are ready to buy.</p>
+      </div>
+      <div class="svc reveal">
+        <div class="svc-num">04</div>
+        <h3>Appointment Booking</h3>
+        <p>Leads book site visits, consultations, or demos automatically. Confirmations and reminders sent via WhatsApp. Zero manual coordination.</p>
+      </div>
+      <div class="svc reveal">
+        <div class="svc-num">05</div>
+        <h3>Broadcast Campaigns</h3>
+        <p>New project launch or a seasonal offer? Send a targeted WhatsApp campaign to your entire lead database in minutes. High open rates. Instant reach.</p>
+      </div>
+      <div class="svc reveal">
+        <div class="svc-num">06</div>
+        <h3>Live Reporting</h3>
+        <p>See every lead, call, and booking in a clean monthly report. Know exactly how your pipeline is performing. Clarity without complexity.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- HOW IT WORKS -->
+<div class="how-wrap" id="process">
+  <div class="how-inner">
+    <div class="how-left reveal">
+      <div class="section-eyebrow">The Process</div>
+      <h2>Live in<br>two <em>weeks.</em></h2>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">I</div>
+          <div>
+            <h4>Discovery Call</h4>
+            <p>We learn your business, your leads, and your sales process in a focused 30-minute conversation.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">II</div>
+          <div>
+            <h4>We Build Everything</h4>
+            <p>Our team configures your WhatsApp flows, AI call agent, and booking system. You do nothing.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">III</div>
+          <div>
+            <h4>Review & Go Live</h4>
+            <p>We test thoroughly and walk you through everything. You approve before any lead touches the system.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">IV</div>
+          <div>
+            <h4>Monthly Management</h4>
+            <p>Ongoing maintenance, updates, and optimisations. We handle it all, indefinitely.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="how-right reveal">
+      <div class="section-eyebrow">Live Pipeline</div>
+      <h2>Every lead,<br><em>accounted for.</em></h2>
+      <div class="pipeline">
+        <div class="pipeline-header">
+          <span class="pipeline-title">Lead Activity Log</span>
+          <span class="pipeline-status">Live</span>
+        </div>
+        <div class="pipeline-row">
+          <span class="pipeline-row-label">Lead Name</span>
+          <span class="pipeline-row-val">Rahul Sharma</span>
+        </div>
+        <div class="pipeline-row">
+          <span class="pipeline-row-label">Source</span>
+          <span class="pipeline-row-val">Instagram Ad</span>
+        </div>
+        <div class="pipeline-row">
+          <span class="pipeline-row-label">WhatsApp Reply</span>
+          <span class="pipeline-row-val success">Sent — 4 seconds</span>
+        </div>
+        <div class="pipeline-row">
+          <span class="pipeline-row-label">AI Call Status</span>
+          <span class="pipeline-row-val success">Completed</span>
+        </div>
+        <div class="pipeline-row">
+          <span class="pipeline-row-label">Service needed</span>
+          <span class="pipeline-row-val">Hair and beard grooming</span>
+        </div>
+        <div class="pipeline-row">
+          <span class="pipeline-row-label">Lead Score</span>
+          <span class="pipeline-row-val gold">Hot — Priority</span>
+        </div>
+        <div class="pipeline-row">
+          <span class="pipeline-row-label">Appointment</span>
+          <span class="pipeline-row-val success">Booked — Thu 3 pm</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- INDUSTRIES -->
+<div class="industries-wrap reveal" id="industries">
+  <div class="industries-inner">
+    <div class="industries-header">
+      <div>
+        <div class="section-eyebrow">Who We Serve</div>
+        <h2>Built for every<br>local business.</h2>
+      </div>
+      <p class="industries-sub">If you have leads and a sales process, we can automate it.</p>
+    </div>
+    <div class="industries-grid">
+      <div class="ind"><span class="ind-icon">🏠</span><h4>Real Estate</h4></div>
+      <div class="ind"><span class="ind-icon">🎓</span><h4>Coaching Institutes</h4></div>
+      <div class="ind"><span class="ind-icon">🏥</span><h4>Clinics & Doctors</h4></div>
+      <div class="ind"><span class="ind-icon">💇</span><h4>Salons & Spas</h4></div>
+      <div class="ind"><span class="ind-icon">🏋️</span><h4>Gyms & Fitness</h4></div>
+    </div>
+  </div>
+</div>
+
+<!-- PRICING -->
+<div class="pricing-wrap" id="pricing">
+  <div class="pricing-inner reveal">
+    <div class="pricing-header">
+      <div>
+        <div class="eyebrow">Pricing</div>
+        <h2 class="serif">Tailored to your <em>complexity.</em></h2>
+      </div>
+      <p class="pricing-sub">Every business is different. Our pricing is based on the complexity of your automation — no fixed packages, no hidden fees.</p>
+    </div>
+    <div class="pricing-card">
+      <div class="pricing-card-left">
+        <div class="pricing-quote">&ldquo;</div>
+        <p class="pricing-body">Book a free consultation and we will put together a custom proposal for your business within 24 hours — tailored exactly to what you need, nothing more.</p>
+        <a href="https://wa.me/919211991139" class="btn-primary" style="margin-top:36px;display:inline-block">Get a Custom Quote</a>
+      </div>
+      <div class="pricing-card-right">
+        <div class="pricing-point"><div class="pricing-point-icon">—</div><div><div class="pricing-point-title">No Lock-in Contracts</div><div class="pricing-point-sub">Cancel your subscription anytime, no questions asked.</div></div></div>
+        <div class="pricing-point"><div class="pricing-point-icon">—</div><div><div class="pricing-point-title">All-inclusive Monthly Fee</div><div class="pricing-point-sub">Tools, maintenance, updates, and support — all covered.</div></div></div>
+        <div class="pricing-point"><div class="pricing-point-icon">—</div><div><div class="pricing-point-title">Custom Proposal in 24hrs</div><div class="pricing-point-sub">We scope your exact needs and send a clear breakdown.</div></div></div>
+        <div class="pricing-point" style="border-bottom:none"><div class="pricing-point-icon">—</div><div><div class="pricing-point-title">Free Consultation Call</div><div class="pricing-point-sub">30 minutes. No pressure. Just an honest conversation.</div></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CTA -->
+<div class="cta-wrap reveal" id="contact">
+  <div class="cta-box">
+    <div>
+      <div class="section-eyebrow">Get in Touch</div>
+      <h2>Ready to automate<br>your <em>business?</em></h2>
+      <p>Book a free 30-minute demo. We will show you precisely what we would build for you — no obligation whatsoever.</p>
+    </div>
+    <div class="cta-action">
+      <a href="https://wa.me/919211291139" class="btn-primary">Chat on WhatsApp</a>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <a href="#" class="footer-logo">CV <em>Automations</em></a>
+  <span class="footer-copy">© 2026 &nbsp;·&nbsp; Dwarka, New Delhi</span>
+  <ul class="footer-links">
+    <li><a href="#services">Services</a></li>
+    <li><a href="#plans">Pricing</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</footer>
+
+<script>
+  const reveals = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.08 });
+  reveals.forEach(el => io.observe(el));
+</script>
+</body>
+</html>
